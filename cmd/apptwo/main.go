@@ -1,13 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/exporters/jaeger"
+	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	"go.opentelemetry.io/otel/sdk/resource"
 	"go.opentelemetry.io/otel/sdk/trace"
-	semconv "go.opentelemetry.io/otel/semconv/v1.7.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.38.0"
 	trace2 "go.opentelemetry.io/otel/trace"
 	"log"
 	"net/http"
@@ -17,8 +18,8 @@ import (
 var tracer trace2.Tracer
 
 func main() {
-	// Initialize Jaeger Exporter
-	exporter, err := jaeger.New(jaeger.WithCollectorEndpoint())
+	// Initialize OTLP Exporter (Jaeger supports OTLP natively)
+	exporter, err := otlptracehttp.New(context.Background(), otlptracehttp.WithInsecure())
 	if err != nil {
 		log.Fatal(err)
 	}
